@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINEMA+ | عالم الأفلام</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#111;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.logo{color:#e50914;font-size:27px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:0 8px;font-size:14px}
+input{background:#222;border:1px solid #444;color:white;padding:11px;border-radius:8px;width:180px}
+.hero{min-height:360px;padding:70px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#090909 5%,#090909aa),url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1200') center/cover}
+.hero h1{font-size:42px;margin:10px 0}
+.hero p{color:#ddd;max-width:450px;line-height:1.8}
+button{background:#e50914;color:white;border:0;padding:12px 22px;border-radius:6px;cursor:pointer;font-size:15px}
+button:hover{background:#b20710}
+section{padding:20px 5%}
+h2{border-right:4px solid #e50914;padding-right:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.filters button{background:#292929;padding:9px 16px}
+.filters button.active{background:#e50914}
+.movies{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.movie{background:#171717;border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.movie:hover{transform:translateY(-5px)}
+.movie img{width:100%;height:230px;object-fit:cover}
+.info{padding:12px}
+.info h3{margin:4px 0 8px}
+.info p{font-size:12px;color:#aaa}
+.actions{display:flex;justify-content:space-between;align-items:center}
+.heart{background:#292929;padding:8px 12px}
+footer{text-align:center;background:#111;padding:25px;color:#999;margin-top:40px}
+@media(max-width:650px){
+header{flex-wrap:wrap;gap:12px}
+nav{order:3;width:100%}
+input{width:145px}
+.hero{min-height:300px;padding:35px 6%}
+.hero h1{font-size:32px}
+.movies{grid-template-columns:repeat(2,1fr);gap:12px}
+.movie img{height:190px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">CINEMA+</div>
+<nav>
+<a href="#">الرئيسية</a>
+<a href="#movies">الأفلام</a>
+<a href="#favorites">مفضلتي</a>
+</nav>
+<input id="search" placeholder="ابحث عن فيلم..." oninput="render()">
+</header>
+
+<div class="hero">
+<div>
+<span style="color:#ff3333">مرحباً بك في عالم السينما</span>
+<h1>عالم الأفلام بين يديك</h1>
+<p>اكتشف عوالم جديدة، واستمتع بمجموعة مختارة من الأفلام والمغامرات السينمائية.</p>
+<button onclick="document.getElementById('movies').scrollIntoView()">اكتشف الأفلام ▶</button>
+</div>
+</div>
+
+<section id="movies">
+<h2>🎬 اكتشف الأفلام</h2>
+<div class="filters">
+<button class="active" onclick="filter('الكل',this)">الكل</button>
+<button onclick="filter('أكشن',this)">أكشن</button>
+<button onclick="filter('مغامرة',this)">مغامرة</button>
+<button onclick="filter('خيال علمي',this)">خيال علمي</button>
+<button onclick="filter('كوميديا',this)">كوميديا</button>
+</div>
+<div class="movies" id="movieList"></div>
+</section>
+
+<section id="favorites">
+<h2>❤️ أفلامي المفضلة</h2>
+<div class="movies" id="favoriteList"></div>
+</section>
+
+<footer>
+<div class="logo">CINEMA+</div>
+<p>عالمك السينمائي في مكان واحد</p>
+<p>© 2026 CINEMA+</p>
+</footer>
+
+<script>
+const data=[
+{name:"مدينة الظلال",cat:"أكشن",img:"photo-1519608487953-e999c86e7455"},
+{name:"رحلة الفضاء",cat:"خيال علمي",img:"photo-1446776811953-b23d57bd21aa"},
+{name:"سر الغابة",cat:"مغامرة",img:"photo-1448375240586-882707db888b"},
+{name:"عالم المرح",cat:"كوميديا",img:"photo-1529156069898-49953e39b3ac"},
+{name:"المجرة البعيدة",cat:"خيال علمي",img:"photo-1462331940025-496dfbfc7564"},
+{name:"الطريق المجهول",cat:"أكشن",img:"photo-1500530855697-b586d89ba3ee"},
+{name:"جزيرة الأسرار",cat:"مغامرة",img:"photo-1470770841072-f978cf4d019e"},
+{name:"يوم جميل",cat:"كوميديا",img:"photo-1470252649378-9c29740c9fa8"}
+];
+let selected="الكل";
+let favorites=[];
+function card(m){
+return `<article class="movie">
+<img src="https://images.unsplash.com/${m.img}?w=500&h=700&fit=crop" alt="${m.name}">
+<div class="info">
+<h3>${m.name}</h3>
+<p>${m.cat} • فيلم تجريبي</p>
+<div class="actions">
+<button onclick="alert('هذه صفحة تجريبية. يمكن إضافة تفاصيل الفيلم لاحقاً.')">التفاصيل</button>
+<button class="heart" onclick="toggle('${m.name}')">${favorites.includes(m.name)?'❤️':'♡'}</button>
+</div></div></article>`;
+}
+function render(){
+let q=document.getElementById('search').value.trim();
+let filtered=data.filter(m=>(selected==='الكل'||m.cat===selected)&&m.name.includes(q));
+document.getElementById('movieList').innerHTML=filtered.map(card).join('');
+document.getElementById('favoriteList').innerHTML=data.filter(m=>favorites.includes(m.name)).map(card).join('')||'<p>لم تضف أفلاماً إلى المفضلة بعد.</p>';
+}
+function filter(cat,btn){
+selected=cat;
+document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+render();
+}
+function toggle(name){
+favorites=favorites.includes(name)?favorites.filter(x=>x!==name):[...favorites,name];
+render();
+}
+render();
+</script>
+</body>
+</html>
